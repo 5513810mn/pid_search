@@ -1,0 +1,32 @@
+name: continue
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and run
+        run: |
+          gcc -O3 -march=native -ffp-contract=off -fno-fast-math -o exg4 exg4.c -lm
+          N=$(nproc)
+          case ${{ matrix.part }} in
+            1) P0=2e-18; M=7.5;;
+            2) P0=5e-18; M=9;;
+            3) P0=1e-17; M=10.5;;
+            4) P0=3e-18; M=12;;
+          esac
+          for i in $(seq 1 $N); do
+            ./exg4 $((50000 + ${{ matrix.part }} * 100 + i)) 19800 6.6041415309734726 2.0578699733222239 1.2874383893816637 $P0 $M > log$i.txt &
+          done
+          for m in $(seq 1 66); do
+            sleep 300
+            echo "== $((m*5)) min"
+            cat log*.txt | grep '^BEST' | sort -k2 | head -1
+          done
+          wait
+          cat log*.txt | grep '^BEST' | sort -k2 | head -3
