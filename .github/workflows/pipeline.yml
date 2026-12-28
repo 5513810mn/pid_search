@@ -1,0 +1,26 @@
+name: pipeline
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and run
+        run: |
+          gcc -O3 -march=native -ffp-contract=off -fno-fast-math -o exh4 exh4.c -lm
+          N=$(nproc)
+          for i in $(seq 1 $N); do
+            ./exh4 $((60000 + ${{ matrix.part }} * 100 + i)) 19800 0.17670281118593080 3e-18 10 300 3000 > log$i.txt &
+          done
+          for m in $(seq 1 66); do
+            sleep 300
+            echo "== $((m*5)) min"
+            cat log*.txt | grep -E '^(CAND|DEEP)' | sort -k2 | head -2
+          done
+          wait
+          cat log*.txt | grep -E '^(CAND|DEEP)' | sort -k2 | head -3
