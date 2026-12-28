@@ -1,0 +1,26 @@
+name: search
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and run
+        run: |
+          gcc -O3 -march=native -ffp-contract=off -fno-fast-math -o exb4 exb4.c -lm
+          N=$(nproc)
+          for i in $(seq 1 $N); do
+            ./exb4 $((20000 + ${{ matrix.part }} * 100 + i)) 19800 10 > log$i.txt &
+          done
+          for m in $(seq 1 66); do
+            sleep 300
+            echo "== $((m*5)) min"; cat log*.txt | grep '^BEST' | sort -k2 | head -1 | cut -c1-30
+            cat log*.txt | grep '^CAND' | sort -u | sed 's/^/*** /'
+          done
+          wait
+          echo FINAL; cat log*.txt | grep '^CAND' | sort -u
