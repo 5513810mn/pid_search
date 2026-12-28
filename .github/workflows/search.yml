@@ -12,14 +12,14 @@ jobs:
       - uses: actions/checkout@v4
       - name: build and run
         run: |
-          gcc -O3 -march=native -ffp-contract=off -fno-fast-math -o exb4 exb4.c -lm
+          gcc -O3 -march=native -ffp-contract=off -fno-fast-math -o exf4 exf4.c -lm
           N=$(nproc)
           for i in $(seq 1 $N); do
-            ./exb4 $((20000 + ${{ matrix.part }} * 100 + i)) 19800 10 > log$i.txt &
+            ./exf4 $((40000 + ${{ matrix.part }} * 100 + i)) 19800 0.17670281118593080 > log$i.txt &
           done
           for m in $(seq 1 66); do
             sleep 300
-            echo "== $((m*5)) min"; cat log*.txt | grep '^BEST' | sort -k2 | head -1 | cut -c1-30
+            echo "== $((m*5)) min"; cat log*.txt | grep -E '^(LOT|CLIMB)' | sort -k2 | head -1 | cut -c1-40
             cat log*.txt | grep '^CAND' | sort -u | sed 's/^/*** /'
           done
           wait
