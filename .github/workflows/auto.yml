@@ -14,7 +14,7 @@ jobs:
         run: |
           gcc -O3 -march=native -ffp-contract=off -fno-fast-math -o exn5 exn5.c -lm
           for i in $(seq 1 $(nproc)); do
-            ./exn5 $((80000 + ${{ matrix.part }} * 100 + i)) 19800 > log$i.txt &
+            ./exn5 $((90000 + ${{ matrix.part }} * 100 + i)) 19800 > log$i.txt &
           done
           for m in $(seq 1 66); do
             sleep 300
