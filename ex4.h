@@ -1,6 +1,6 @@
 #include <math.h>
 /* gain-independent delay lookup tables, then 4 lanes in lockstep (bit-identical to ex.h) */
-#define L 4
+#define L 32
 static int q_type[500][4], q_k[500][4]; static double q_w[500][4], q_T[500][4];
 static int q_ready=0;
 static void q_init(void){
