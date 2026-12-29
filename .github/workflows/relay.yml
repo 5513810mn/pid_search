@@ -1,0 +1,22 @@
+name: relay
+on: workflow_dispatch
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - name: build and run
+        run: |
+          gcc -O3 -march=native -mprefer-vector-width=512 -ffp-contract=off -fno-fast-math -pthread -o exq exq.c -lm
+          ./exq $(( ${{ github.run_number }} * 10 + ${{ matrix.part }} )) 19800 > log.txt &
+          P=$!
+          while kill -0 $P 2>/dev/null; do
+            sleep 600
+            echo "== alive: 619=$(grep -c ^FOUND619 log.txt || true) 592=$(grep -c ^FOUND592 log.txt || true)"
+            grep -E '^(FOUND564|FOUND536|FOUND508|BEST)' log.txt || true
+          done
